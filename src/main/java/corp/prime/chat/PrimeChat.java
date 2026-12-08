@@ -58,7 +58,7 @@ public final class PrimeChat extends JavaPlugin {
             getLogger().info("PlaceholderAPI не найден. Работаем в автономном режиме.");
         }
 
-        getLogger().info("PrimeChat 1.3.0 успешно запущен!");
+        getLogger().info("PrimeChat 1.4.0 успешно запущен!");
     }
 
     @Override
