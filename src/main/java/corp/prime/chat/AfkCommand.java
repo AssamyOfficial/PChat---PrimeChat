@@ -22,6 +22,12 @@ public class AfkCommand implements CommandExecutor {
             return true;
         }
 
+        if (!plugin.getCommandConfig().getBoolean("commands.afk.enabled", true)) {
+            player.sendMessage(plugin.getChatFormatRenderer().parseFormat(
+                    plugin.getCommandConfig().getString("commands.afk.messages.feature-disabled", "<red>AFK временно отключён на сервере.</red>")));
+            return true;
+        }
+
         String permission = plugin.getCommandConfig().getString("commands.afk.permission", "primechat.afk");
         if (!permission.isEmpty() && !player.hasPermission(permission)) {
             player.sendMessage(plugin.getChatFormatRenderer().parseFormat(
