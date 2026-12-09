@@ -46,7 +46,6 @@ commands:
   afk:
     description: Статус AFK (делегируется центральному провайдеру, если он установлен)
     usage: /afk
-    permission: primechat.afk
   chat:
     description: Включить или выключить общий чат
     usage: /chat <on|off>
