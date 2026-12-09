@@ -1,5 +1,5 @@
 name: PrimeChat
-version: 1.4.2
+version: 1.4.3
 main: corp.prime.chat.PrimeChat
 api-version: '1.20.6'
 folia-supported: true
@@ -46,7 +46,6 @@ commands:
   afk:
     description: Статус AFK (делегируется центральному провайдеру, если он установлен)
     usage: /afk
-    permission: primechat.afk
   chat:
     description: Включить или выключить общий чат
     usage: /chat <on|off>
