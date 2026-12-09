@@ -5,6 +5,8 @@ branding:
   command-color: "<#75DFFF>"
   description-color: "<gray>"
   separator-color: "<dark_gray>"
+  help-border: "<dark_gray><strikethrough>                                        </strikethrough>"
+  help-side: "<dark_gray>│</dark_gray>"
 
 # ============================================================
 # PrimeChat 1.4.0 — ОСНОВНЫЕ НАСТРОЙКИ

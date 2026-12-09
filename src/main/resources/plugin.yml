@@ -1,5 +1,5 @@
 name: PrimeChat
-version: 1.4.3
+version: 1.4.4
 main: corp.prime.chat.PrimeChat
 api-version: '1.20.6'
 folia-supported: true
