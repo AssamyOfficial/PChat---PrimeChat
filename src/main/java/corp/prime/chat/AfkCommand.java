@@ -29,6 +29,18 @@ public class AfkCommand implements CommandExecutor {
             return true;
         }
 
+        if (!afkManager.isAfk(player)) {
+            long seconds = afkManager.getCombatSecondsLeft(player);
+            if (seconds > 0L) {
+                String message = plugin.getCommandConfig().getString(
+                        "commands.afk.messages.in-combat",
+                        "<red>◆</red> <gray>Нельзя уйти в AFK во время боя. Подождите <white>%seconds%</white> сек.</gray>"
+                ).replace("%seconds%", String.valueOf(seconds));
+                player.sendMessage(plugin.getChatFormatRenderer().parseFormat(message));
+                return true;
+            }
+        }
+
         boolean enabled = afkManager.toggle(player);
         String path = enabled ? "commands.afk.messages.enabled" : "commands.afk.messages.disabled";
         player.sendMessage(plugin.getChatFormatRenderer().parseFormat(
