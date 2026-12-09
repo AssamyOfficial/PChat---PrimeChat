@@ -19,7 +19,6 @@ public final class PrimeChat extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-
         primeScheduler = new PrimeScheduler(this);
         chatChannelManager = new ChatChannelManager(this);
         chatChannelRouter = new ChatChannelRouter(this);
@@ -41,7 +40,7 @@ public final class PrimeChat extends JavaPlugin {
             getServer().getPluginManager().registerEvents(afkManager, this);
             getLogger().info("Локальная AFK-система PrimeChat активирована.");
         } else {
-            getLogger().info("Обнаружен P-AFK: локальные AFK-обработчики отключены, используется единое AFK-состояние.");
+            getLogger().info("Обнаружен P-AFK: PrimeChat использует его сервис без дублирования AFK-обработчиков.");
         }
 
         getCommand("primechat").setExecutor(new PrimeChatCommand(this));
@@ -56,14 +55,9 @@ public final class PrimeChat extends JavaPlugin {
         getCommand("commandspy").setExecutor(new SpyCommand(this, spyManager, false));
         getCommand("clearchat").setExecutor(new ClearChatCommand(this));
 
-        if (afkManager.usesExternalService()) {
-            getCommand("afk").setExecutor((sender, command, label, args) -> {
-                Bukkit.dispatchCommand(sender, "afk");
-                return true;
-            });
-        } else {
-            getCommand("afk").setExecutor(new AfkCommand(this, afkManager));
-        }
+        // Never redispatch /afk: Bukkit may route it back to this same executor.
+        // AfkManager talks directly to P-AFK through the service bridge when available.
+        getCommand("afk").setExecutor(new AfkCommand(this, afkManager));
         getCommand("chat").setExecutor(new ChatCommand(this));
 
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
@@ -71,14 +65,10 @@ public final class PrimeChat extends JavaPlugin {
         } else {
             getLogger().info("PlaceholderAPI не найден. Работаем в автономном режиме.");
         }
-
         getLogger().info("PrimeChat " + getDescription().getVersion() + " успешно запущен!");
     }
 
-    @Override
-    public void onDisable() {
-        getLogger().info("PrimeChat выключен.");
-    }
+    @Override public void onDisable() { getLogger().info("PrimeChat выключен."); }
 
     public void reloadPrimeChat() {
         reloadConfig();
