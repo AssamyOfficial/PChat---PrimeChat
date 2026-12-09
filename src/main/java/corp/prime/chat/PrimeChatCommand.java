@@ -68,11 +68,11 @@ public class PrimeChatCommand implements CommandExecutor {
         sender.sendMessage(mini.deserialize(description + "Цвета, упоминания, каналы и ограничения настраиваются в конфигурации.</gray>"));
     }
 
-    private void helpLine(CommandSender sender, String category, String commandColor, String description, String command, String text) {
+    private String closingTag(String openingTag) {\n        String tag = openingTag.replace("<", "").replace(">", "").trim();\n        return "</" + tag + ">";\n    }\n\n    private void helpLine(CommandSender sender, String category, String commandColor, String description, String command, String text) {
         if (text == null) {
-            sender.sendMessage(mini.deserialize(category + "<bold>" + command + "</bold></aqua>"));
+            sender.sendMessage(mini.deserialize(category + "<bold>" + command + "</bold>" + closingTag(category)));
             return;
         }
-        sender.sendMessage(mini.deserialize(commandColor + command + "</#75DFFF> <dark_gray>—</dark_gray> " + description + text + "</gray>"));
+        sender.sendMessage(mini.deserialize(commandColor + command + closingTag(commandColor) + " <dark_gray>—</dark_gray> " + description + text + closingTag(description)));
     }
 }
