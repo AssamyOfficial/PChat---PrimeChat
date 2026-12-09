@@ -36,7 +36,13 @@ public final class PrimeChat extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ChatChannelTabCompleter(this), this);
         getServer().getPluginManager().registerEvents(spyManager, this);
         getServer().getPluginManager().registerEvents(new CommandControlManager(this), this);
-        getServer().getPluginManager().registerEvents(afkManager, this);
+
+        if (!afkManager.usesExternalService()) {
+            getServer().getPluginManager().registerEvents(afkManager, this);
+            getLogger().info("Локальная AFK-система PrimeChat активирована.");
+        } else {
+            getLogger().info("Обнаружен P-AFK: локальные AFK-обработчики отключены, используется единое AFK-состояние.");
+        }
 
         getCommand("primechat").setExecutor(new PrimeChatCommand(this));
         getCommand("primechat").setTabCompleter(new PrimeChatTabCompleter());
@@ -49,7 +55,15 @@ public final class PrimeChat extends JavaPlugin {
         getCommand("socialspy").setExecutor(new SpyCommand(this, spyManager, true));
         getCommand("commandspy").setExecutor(new SpyCommand(this, spyManager, false));
         getCommand("clearchat").setExecutor(new ClearChatCommand(this));
-        getCommand("afk").setExecutor(new AfkCommand(this, afkManager));
+
+        if (afkManager.usesExternalService()) {
+            getCommand("afk").setExecutor((sender, command, label, args) -> {
+                Bukkit.dispatchCommand(sender, "afk");
+                return true;
+            });
+        } else {
+            getCommand("afk").setExecutor(new AfkCommand(this, afkManager));
+        }
         getCommand("chat").setExecutor(new ChatCommand(this));
 
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
@@ -58,7 +72,7 @@ public final class PrimeChat extends JavaPlugin {
             getLogger().info("PlaceholderAPI не найден. Работаем в автономном режиме.");
         }
 
-        getLogger().info("PrimeChat 1.4.0 успешно запущен!");
+        getLogger().info("PrimeChat " + getDescription().getVersion() + " успешно запущен!");
     }
 
     @Override
