@@ -1,5 +1,5 @@
 # ============================================================
-# PrimeChat 1.4.0 — НАСТРОЙКИ КОМАНД
+# PrimeChat 1.4.1 — НАСТРОЙКИ КОМАНД
 # ============================================================
 # Этот файл отвечает за команды, permissions и сообщения.
 # Основные функции, каналы и оформление находятся в config.yml.
@@ -160,16 +160,23 @@ commands:
   # Движение игрока автоматически снимает AFK.
   # Получение личного сообщения AFK не снимает.
   # Отправитель получает уведомление, если адресат AFK.
+  # god-mode.enabled защищает AFK-игрока от любого урона; по умолчанию выключено.
+  # combat-tag-seconds запрещает вход в AFK на это время после PvP-попадания.
 
   afk:
     enabled: true
     permission: "primechat.afk"
     status-suffix: " <gray>[AFK]</gray>"
+    god-mode:
+      enabled: false
+    combat-tag-seconds: 15
     messages:
       player-only: "<red>◆</red> <gray>Только игрок может использовать эту команду.</gray>"
       no-permission: "<red>◆</red> <gray>У вас нет прав на AFK.</gray>"
+      feature-disabled: "<red>◆</red> <gray>AFK временно отключён на сервере.</gray>"
       enabled: "<#00E5FF>◆</#00E5FF> <gray>Вы отошли от клавиатуры.</gray>"
       disabled: "<#00E5FF>◆</#00E5FF> <gray>Вы снова активны.</gray>"
+      in-combat: "<red>◆</red> <gray>Нельзя уйти в AFK во время боя. Подождите <white>%seconds%</white> сек.</gray>"
       sender-notice: "<yellow>◆</yellow> <gray>Сообщение отправлено. Игрок <white>%player%</white> сейчас AFK.</gray>"
 
   # ============================================================
