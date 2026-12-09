@@ -48,12 +48,12 @@ public class PrimeChatCommand implements CommandExecutor {
         helpLine(sender, category, commandColor, description, "/primechat help", "показать эту справку");
         helpLine(sender, category, commandColor, description, "/primechat version", "версия плагина");
         helpLine(sender, category, commandColor, description, "/primechat reload", "перезагрузить настройки");
-        sender.sendMessage(mini.deserialize(""));
+        helpSpacer(sender, side);
         helpLine(sender, category, commandColor, description, "ЧАТ И КАНАЛЫ", null);
         helpLine(sender, category, commandColor, description, "/ac <сообщение>", "отправить сообщение в админ-чат");
         helpLine(sender, category, commandColor, description, "/dc <сообщение>", "отправить сообщение в Donate-чат");
         helpLine(sender, category, commandColor, description, "/chat <on|off>", "включить или выключить общий чат");
-        sender.sendMessage(mini.deserialize(description + "Каналы с mode: command и их aliases задаются в config.yml." + closingTag(description)));
+        sender.sendMessage(mini.deserialize(side + "  " + description + "Каналы с mode: command и их aliases задаются в config.yml." + closingTag(description)));
         sender.sendMessage(mini.deserialize(""));
         helpLine(sender, category, commandColor, description, "ЛИЧНЫЕ СООБЩЕНИЯ", null);
         helpLine(sender, category, commandColor, description, "/msg <игрок> <сообщение>", "отправить личное сообщение");
@@ -65,19 +65,19 @@ public class PrimeChatCommand implements CommandExecutor {
         helpLine(sender, category, commandColor, description, "/commandspy", "просмотр команд игроков");
         helpLine(sender, category, commandColor, description, "/clearchat", "очистить чат");
         sender.sendMessage(mini.deserialize(""));
-        sender.sendMessage(mini.deserialize(description + "Цвета, упоминания, каналы и ограничения настраиваются в конфигурации." + closingTag(description)));
+        sender.sendMessage(mini.deserialize(side + "  " + description + "Цвета, упоминания, каналы и ограничения настраиваются в конфигурации." + closingTag(description)));\n        sender.sendMessage(mini.deserialize(border));
     }
 
-    private String closingTag(String openingTag) {
+    private void helpSpacer(CommandSender sender, String side) {\n        sender.sendMessage(mini.deserialize(side));\n    }\n\n    private String closingTag(String openingTag) {
         String tag = openingTag.replace("<", "").replace(">", "").trim();
         return "</" + tag + ">";
     }
 
     private void helpLine(CommandSender sender, String category, String commandColor, String description, String command, String text) {
         if (text == null) {
-            sender.sendMessage(mini.deserialize(category + "<bold>" + command + "</bold>" + closingTag(category)));
+            sender.sendMessage(mini.deserialize(plugin.getConfig().getString("branding.help-side", "<dark_gray>│</dark_gray>") + "  " + category + "<bold>" + command + "</bold>" + closingTag(category)));
             return;
         }
-        sender.sendMessage(mini.deserialize(commandColor + command + closingTag(commandColor) + " <dark_gray>—</dark_gray> " + description + text + closingTag(description)));
+        sender.sendMessage(mini.deserialize(plugin.getConfig().getString("branding.help-side", "<dark_gray>│</dark_gray>") + "  " + commandColor + command + closingTag(commandColor) + " <dark_gray>—</dark_gray> " + description + text + closingTag(description)));
     }
 }
