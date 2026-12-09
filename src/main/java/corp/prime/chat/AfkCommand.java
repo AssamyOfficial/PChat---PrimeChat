@@ -35,9 +35,11 @@ public class AfkCommand implements CommandExecutor {
             return true;
         }
 
-        if (!afkManager.isAfk(player)) {
+        boolean wasAfk = afkManager.isAfk(player);
+        if (!wasAfk) {
             long seconds = afkManager.getCombatSecondsLeft(player);
-            if (seconds > 0L) {
+            boolean combatBypass = afkManager.usesExternalService() && player.hasPermission("pafk.bypass.combat");
+            if (seconds > 0L && !combatBypass) {
                 String message = plugin.getCommandConfig().getString(
                         "commands.afk.messages.in-combat",
                         "<red>◆</red> <gray>Нельзя уйти в AFK во время боя. Подождите <white>%seconds%</white> сек.</gray>"
@@ -48,7 +50,13 @@ public class AfkCommand implements CommandExecutor {
         }
 
         boolean enabled = afkManager.toggle(player);
-        if (afkManager.usesExternalService()) return true; // P-AFK owns the message and state.
+        if (afkManager.usesExternalService()) {
+            if (!wasAfk && !enabled) {
+                player.sendMessage(plugin.getChatFormatRenderer().parseFormat(
+                        plugin.getCommandConfig().getString("commands.afk.messages.feature-disabled", "<red>AFK временно отключён на сервере.</red>")));
+            }
+            return true; // P-AFK owns successful transition messages and state.
+        }
         String path = enabled ? "commands.afk.messages.enabled" : "commands.afk.messages.disabled";
         player.sendMessage(plugin.getChatFormatRenderer().parseFormat(
                 plugin.getCommandConfig().getString(path, enabled
