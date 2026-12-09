@@ -1,5 +1,6 @@
 package corp.prime.chat;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -11,7 +12,10 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.RegisteredServiceProvider;
 
+import java.lang.reflect.Method;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,31 +29,72 @@ public class AfkManager implements Listener {
         this.plugin = plugin;
     }
 
-    public boolean toggle(Player player) {
-        if (afk.remove(player.getUniqueId())) {
-            return false;
+    private Object externalService() {
+        Plugin owner = Bukkit.getPluginManager().getPlugin("P-AFK");
+        if (owner == null || !owner.isEnabled()) return null;
+        for (RegisteredServiceProvider<?> registration : Bukkit.getServicesManager().getRegistrations(owner)) {
+            Object provider = registration.getProvider();
+            try {
+                provider.getClass().getMethod("isAfk", Player.class);
+                provider.getClass().getMethod("setAfk", Player.class, boolean.class);
+                return provider;
+            } catch (NoSuchMethodException ignored) {
+                // This registration is not the P-AFK service.
+            }
         }
+        return null;
+    }
+
+    public boolean usesExternalService() {
+        return externalService() != null;
+    }
+
+    private Object invokeExternal(String methodName, Class<?>[] parameterTypes, Object... args) {
+        Object service = externalService();
+        if (service == null) return null;
+        try {
+            Method method = service.getClass().getMethod(methodName, parameterTypes);
+            return method.invoke(service, args);
+        } catch (ReflectiveOperationException exception) {
+            plugin.getLogger().warning("Не удалось обратиться к P-AFK (" + methodName + "): " + exception.getMessage());
+            return null;
+        }
+    }
+
+    public boolean toggle(Player player) {
+        if (usesExternalService()) {
+            boolean next = !isAfk(player);
+            Object result = invokeExternal("setAfk", new Class<?>[]{Player.class, boolean.class}, player, next);
+            return Boolean.TRUE.equals(result) ? next : isAfk(player);
+        }
+        if (afk.remove(player.getUniqueId())) return false;
         afk.add(player.getUniqueId());
         return true;
     }
 
     public boolean isAfk(Player player) {
+        if (usesExternalService()) {
+            Object result = invokeExternal("isAfk", new Class<?>[]{Player.class}, player);
+            if (result instanceof Boolean value) return value;
+        }
         return afk.contains(player.getUniqueId());
     }
 
     public boolean isInCombat(Player player) {
-        Long until = combatUntil.get(player.getUniqueId());
-        if (until == null) return false;
-        if (until <= System.currentTimeMillis()) {
-            combatUntil.remove(player.getUniqueId(), until);
-            return false;
-        }
-        return true;
+        return getCombatSecondsLeft(player) > 0L;
     }
 
     public long getCombatSecondsLeft(Player player) {
+        if (usesExternalService()) {
+            Object result = invokeExternal("getCombatSecondsLeft", new Class<?>[]{Player.class}, player);
+            if (result instanceof Number number) return number.longValue();
+        }
         Long until = combatUntil.get(player.getUniqueId());
-        if (until == null || until <= System.currentTimeMillis()) return 0L;
+        if (until == null) return 0L;
+        if (until <= System.currentTimeMillis()) {
+            combatUntil.remove(player.getUniqueId(), until);
+            return 0L;
+        }
         return Math.max(1L, (until - System.currentTimeMillis() + 999L) / 1000L);
     }
 
@@ -75,9 +120,7 @@ public class AfkManager implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onAfkDamage(EntityDamageEvent event) {
-        if (event.getEntity() instanceof Player player && isAfk(player) && godModeEnabled()) {
-            event.setCancelled(true);
-        }
+        if (event.getEntity() instanceof Player player && isAfk(player) && godModeEnabled()) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -90,9 +133,7 @@ public class AfkManager implements Listener {
 
     @EventHandler
     public void onMove(PlayerMoveEvent event) {
-        if (event.getTo() != null && !event.getFrom().toVector().equals(event.getTo().toVector())) {
-            becomeActive(event.getPlayer());
-        }
+        if (event.getTo() != null && !event.getFrom().toVector().equals(event.getTo().toVector())) becomeActive(event.getPlayer());
     }
 
     @EventHandler
@@ -107,13 +148,9 @@ public class AfkManager implements Listener {
 
     private void becomeActive(Player player) {
         if (!afk.remove(player.getUniqueId())) return;
-        String message = plugin.getCommandConfig().getString(
-                "commands.afk.messages.disabled",
-                "<green>◆</green> <gray>Вы снова активны.</gray>"
-        );
-        plugin.getPrimeScheduler().run(player, () ->
-                player.sendMessage(plugin.getChatFormatRenderer().parseFormat(message))
-        );
+        String message = plugin.getCommandConfig().getString("commands.afk.messages.disabled",
+                "<green>◆</green> <gray>Вы снова активны.</gray>");
+        plugin.getPrimeScheduler().run(player, () -> player.sendMessage(plugin.getChatFormatRenderer().parseFormat(message)));
     }
 
     public void remove(Player player) {
@@ -123,9 +160,6 @@ public class AfkManager implements Listener {
 
     public String getStatus(Player player) {
         if (!isAfk(player)) return "";
-        return plugin.getCommandConfig().getString(
-                "commands.afk.status-suffix",
-                " <gray>[AFK]</gray>"
-        );
+        return plugin.getCommandConfig().getString("commands.afk.status-suffix", " <gray>[AFK]</gray>");
     }
 }
