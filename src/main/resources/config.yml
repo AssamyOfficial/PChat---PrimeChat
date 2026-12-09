@@ -1,3 +1,11 @@
+# Unified PRIME palette. Values are MiniMessage opening tags.
+branding:
+  title: "<#75DFFF><bold>PrimeChat</bold></#75DFFF>"
+  category-color: "<aqua>"
+  command-color: "<#75DFFF>"
+  description-color: "<gray>"
+  separator-color: "<dark_gray>"
+
 # ============================================================
 # PrimeChat 1.4.0 — ОСНОВНЫЕ НАСТРОЙКИ
 # ============================================================
