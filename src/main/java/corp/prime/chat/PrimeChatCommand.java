@@ -43,7 +43,7 @@ public class PrimeChatCommand implements CommandExecutor {
         String commandColor = plugin.getConfig().getString("branding.command-color", "<#75DFFF>");
         String description = plugin.getConfig().getString("branding.description-color", "<gray>");
         String separator = plugin.getConfig().getString("branding.separator-color", "<dark_gray>");
-        sender.sendMessage(mini.deserialize(title + " " + separator + "—</dark_gray> <white>ПОМОЩЬ</white>"));
+        sender.sendMessage(mini.deserialize(title + " " + separator + "—" + closingTag(separator) + " <white>ПОМОЩЬ</white>"));
         helpLine(sender, category, commandColor, description, "ОСНОВНЫЕ КОМАНДЫ", null);
         helpLine(sender, category, commandColor, description, "/primechat help", "показать эту справку");
         helpLine(sender, category, commandColor, description, "/primechat version", "версия плагина");
@@ -53,7 +53,7 @@ public class PrimeChatCommand implements CommandExecutor {
         helpLine(sender, category, commandColor, description, "/ac <сообщение>", "отправить сообщение в админ-чат");
         helpLine(sender, category, commandColor, description, "/dc <сообщение>", "отправить сообщение в Donate-чат");
         helpLine(sender, category, commandColor, description, "/chat <on|off>", "включить или выключить общий чат");
-        sender.sendMessage(mini.deserialize(description + "Каналы с mode: command и их aliases задаются в config.yml.</gray>"));
+        sender.sendMessage(mini.deserialize(description + "Каналы с mode: command и их aliases задаются в config.yml." + closingTag(description)));
         sender.sendMessage(mini.deserialize(""));
         helpLine(sender, category, commandColor, description, "ЛИЧНЫЕ СООБЩЕНИЯ", null);
         helpLine(sender, category, commandColor, description, "/msg <игрок> <сообщение>", "отправить личное сообщение");
@@ -65,7 +65,7 @@ public class PrimeChatCommand implements CommandExecutor {
         helpLine(sender, category, commandColor, description, "/commandspy", "просмотр команд игроков");
         helpLine(sender, category, commandColor, description, "/clearchat", "очистить чат");
         sender.sendMessage(mini.deserialize(""));
-        sender.sendMessage(mini.deserialize(description + "Цвета, упоминания, каналы и ограничения настраиваются в конфигурации.</gray>"));
+        sender.sendMessage(mini.deserialize(description + "Цвета, упоминания, каналы и ограничения настраиваются в конфигурации." + closingTag(description)));
     }
 
     private String closingTag(String openingTag) {
