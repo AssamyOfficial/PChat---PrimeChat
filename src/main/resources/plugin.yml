@@ -1,66 +1,56 @@
 name: PrimeChat
-version: 1.4.1
+version: 1.4.2
 main: corp.prime.chat.PrimeChat
 api-version: '1.20.6'
 folia-supported: true
-
 author: PrimeDev
 description: Modern and customizable Minecraft chat formatter for Paper and Folia by PrimeDev
 
 softdepend:
+  - P-AFK
   - PlaceholderAPI
 
 commands:
   primechat:
     description: Управление PrimeChat
     usage: /primechat <help|reload|version>
-    aliases:
-      - pchat
-      - pc
+    aliases: [pchat, pc]
     permission: primechat.admin
   ac:
     description: Админский чат
     usage: /ac <сообщение>
-    aliases:
-      - adminchat
+    aliases: [adminchat]
   msg:
     description: Личное сообщение игроку
     usage: /msg <игрок> <сообщение>
-    aliases:
-      - m
-      - message
+    aliases: [m, message]
   r:
     description: Ответить на последнее личное сообщение
     usage: /r <сообщение>
-    aliases:
-      - reply
+    aliases: [reply]
   socialspy:
     description: Просмотр личных сообщений
     usage: /socialspy
-    aliases:
-      - ss
+    aliases: [ss]
     permission: primechat.socialspy
   commandspy:
     description: Просмотр команд игроков
     usage: /commandspy
-    aliases:
-      - cs
+    aliases: [cs]
     permission: primechat.commandspy
   clearchat:
     description: Очистить чат
     usage: /clearchat
-    aliases:
-      - cc
+    aliases: [cc]
     permission: primechat.clearchat
   afk:
-    description: Статус AFK
+    description: Статус AFK (делегируется центральному провайдеру, если он установлен)
     usage: /afk
     permission: primechat.afk
   chat:
     description: Включить или выключить общий чат
     usage: /chat <on|off>
-    aliases:
-      - ch
+    aliases: [ch]
     permission: primechat.chat.toggle
 
 permissions:
