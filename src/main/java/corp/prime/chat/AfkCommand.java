@@ -22,7 +22,7 @@ public class AfkCommand implements CommandExecutor {
             return true;
         }
 
-        if (!plugin.getCommandConfig().getBoolean("commands.afk.enabled", true)) {
+        if (!plugin.getCommandConfig().getBoolean("commands.afk.enabled", true) && !afkManager.isAfk(player)) {
             player.sendMessage(plugin.getChatFormatRenderer().parseFormat(
                     plugin.getCommandConfig().getString("commands.afk.messages.feature-disabled", "<red>AFK временно отключён на сервере.</red>")));
             return true;
