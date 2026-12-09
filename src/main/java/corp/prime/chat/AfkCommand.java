@@ -28,7 +28,7 @@ public class AfkCommand implements CommandExecutor {
             return true;
         }
 
-        String permission = plugin.getCommandConfig().getString("commands.afk.permission", "primechat.afk");
+        String permission = afkManager.usesExternalService() ? "pafk.use" : plugin.getCommandConfig().getString("commands.afk.permission", "primechat.afk");
         if (!permission.isEmpty() && !player.hasPermission(permission)) {
             player.sendMessage(plugin.getChatFormatRenderer().parseFormat(
                     plugin.getCommandConfig().getString("commands.afk.messages.no-permission", "<red>У вас нет прав.</red>")));
@@ -48,6 +48,7 @@ public class AfkCommand implements CommandExecutor {
         }
 
         boolean enabled = afkManager.toggle(player);
+        if (afkManager.usesExternalService()) return true; // P-AFK owns the message and state.
         String path = enabled ? "commands.afk.messages.enabled" : "commands.afk.messages.disabled";
         player.sendMessage(plugin.getChatFormatRenderer().parseFormat(
                 plugin.getCommandConfig().getString(path, enabled
