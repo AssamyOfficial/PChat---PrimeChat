@@ -169,10 +169,11 @@ commands:
     status-suffix: " <gray>[AFK]</gray>"
     god-mode:
       enabled: false
-    combat-tag-seconds: 10
+    combat-tag-seconds: 15
     messages:
       player-only: "<red>◆</red> <gray>Только игрок может использовать эту команду.</gray>"
       no-permission: "<red>◆</red> <gray>У вас нет прав на AFK.</gray>"
+      feature-disabled: "<red>◆</red> <gray>AFK временно отключён на сервере.</gray>"
       enabled: "<#00E5FF>◆</#00E5FF> <gray>Вы отошли от клавиатуры.</gray>"
       disabled: "<#00E5FF>◆</#00E5FF> <gray>Вы снова активны.</gray>"
       in-combat: "<red>◆</red> <gray>Нельзя уйти в AFK во время боя. Подождите <white>%seconds%</white> сек.</gray>"
