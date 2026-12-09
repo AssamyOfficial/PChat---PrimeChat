@@ -54,6 +54,7 @@ public class AfkManager implements Listener {
         if (service == null) return null;
         try {
             Method method = service.getClass().getMethod(methodName, parameterTypes);
+            method.setAccessible(true);
             return method.invoke(service, args);
         } catch (ReflectiveOperationException exception) {
             plugin.getLogger().warning("Не удалось обратиться к P-AFK (" + methodName + "): " + exception.getMessage());
