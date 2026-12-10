@@ -31,6 +31,10 @@ public class PrimeChatCommand implements CommandExecutor {
             sender.sendMessage(mini.deserialize(title));
             sender.sendMessage(mini.deserialize("<gray>Версия: <white>" + plugin.getDescription().getVersion() + "</white></gray>"));
             sender.sendMessage(mini.deserialize("<gray>Разработчик: <white>PrimeDev</white></gray>"));
+            sender.sendMessage(mini.deserialize("<dark_gray>Поддержка и контакты PrimeDev</dark_gray>"));
+            sender.sendMessage(mini.deserialize("<gray>VK: <click:open_url:'https://vk.ru/pro100_3abei'><#75DFFF><underlined>vk.ru/pro100_3abei</underlined></#75DFFF></click></gray>"));
+            sender.sendMessage(mini.deserialize("<gray>Telegram: <click:open_url:'https://t.me/pro100_3abei'><#75DFFF><underlined>t.me/pro100_3abei</underlined></#75DFFF></click></gray>"));
+            sender.sendMessage(mini.deserialize("<gray>Discord: <click:open_url:'https://discord.gg/hy5MCU4pa'><#75DFFF><underlined>PrimeDev</underlined></#75DFFF></click> <dark_gray>|</dark_gray> <white>assamy_</white></gray>"));
             return true;
         }
         sendHelp(sender);
