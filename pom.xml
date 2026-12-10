@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>corp.prime</groupId>
     <artifactId>PrimeChat</artifactId>
-    <version>1.4.4</version>
+    <version>1.4.5</version>
     <packaging>jar</packaging>
     <name>PrimeChat</name>
     <description>Modern and customizable Minecraft chat formatter for Paper and Folia by PrimeDev</description>
