@@ -29,22 +29,60 @@ public class AfkManager implements Listener {
         this.plugin = plugin;
     }
 
-    private Object externalService() {
-        Plugin owner = Bukkit.getPluginManager().getPlugin("P-AFK");
-        if (owner == null || !owner.isEnabled()) return null;
-        for (RegisteredServiceProvider<?> registration : Bukkit.getServicesManager().getRegistrations(owner)) {
-            Object provider = registration.getProvider();
-            try {
-                provider.getClass().getMethod("isAfk", Player.class);
-                provider.getClass().getMethod("setAfk", Player.class, boolean.class);
-                return provider;
-            } catch (NoSuchMethodException ignored) {
-                // This registration is not the P-AFK service.
+    /**
+     * Resolve the shared PrimeAPI contract first. The API is optional, so it is
+     * loaded reflectively and never becomes a hard class-loading dependency.
+     */
+    private Object primeApiService() {
+        Plugin apiPlugin = Bukkit.getPluginManager().getPlugin("PrimeAPI");
+        if (apiPlugin == null || !apiPlugin.isEnabled()) return null;
+
+        try {
+            ClassLoader loader = apiPlugin.getClass().getClassLoader();
+            Class<?> contract = Class.forName("corp.prime.api.afk.AfkService", true, loader);
+            for (RegisteredServiceProvider<?> registration :
+                    Bukkit.getServicesManager().getRegistrations(contract)) {
+                Object provider = registration.getProvider();
+                if (hasAfkContract(provider)) return provider;
             }
+        } catch (ClassNotFoundException | LinkageError exception) {
+            plugin.getLogger().warning("PrimeAPI обнаружен, но AFK-контракт недоступен: "
+                    + exception.getClass().getSimpleName() + ": " + exception.getMessage()
+                    + ". Проверяем legacy API P-AFK.");
         }
         return null;
     }
 
+    /**
+     * Backward-compatible fallback for P-AFK versions/providers that expose
+     * only the historical service registration.
+     */
+    private Object legacyPAfkService() {
+        Plugin owner = Bukkit.getPluginManager().getPlugin("P-AFK");
+        if (owner == null || !owner.isEnabled()) return null;
+
+        for (RegisteredServiceProvider<?> registration : Bukkit.getServicesManager().getRegistrations(owner)) {
+            Object provider = registration.getProvider();
+            if (hasAfkContract(provider)) return provider;
+        }
+        return null;
+    }
+
+    private boolean hasAfkContract(Object provider) {
+        try {
+            provider.getClass().getMethod("isAfk", Player.class);
+            provider.getClass().getMethod("setAfk", Player.class, boolean.class);
+            provider.getClass().getMethod("getCombatSecondsLeft", Player.class);
+            return true;
+        } catch (NoSuchMethodException exception) {
+            return false;
+        }
+    }
+
+    private Object externalService() {
+        Object service = primeApiService();
+        return service != null ? service : legacyPAfkService();
+    }
     public boolean usesExternalService() {
         return externalService() != null;
     }
@@ -57,7 +95,7 @@ public class AfkManager implements Listener {
             method.setAccessible(true);
             return method.invoke(service, args);
         } catch (ReflectiveOperationException exception) {
-            plugin.getLogger().warning("Не удалось обратиться к P-AFK (" + methodName + "): " + exception.getMessage());
+            plugin.getLogger().warning("Не удалось обратиться к внешнему AFK-сервису (" + methodName + "): " + exception.getClass().getSimpleName() + ": " + exception.getMessage());
             return null;
         }
     }
