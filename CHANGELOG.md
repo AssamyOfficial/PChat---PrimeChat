@@ -1,5 +1,10 @@
-# PrimeChat 1.4.4
+# PrimeChat 1.4.5
 
+## Контакты PrimeDev
+- Команда `/primechat version` теперь показывает кликабельные контакты VK, Telegram и Discord.
+- Добавлен Discord username `assamy_`.
+
+## Интеграция с PrimeAPI
 ## Интеграция с PrimeAPI
 - Добавлено необязательное подключение PrimeAPI через JitPack (`provided` / `optional`).
 - PrimeChat в первую очередь получает AFK-сервис через публичный контракт PrimeAPI.
