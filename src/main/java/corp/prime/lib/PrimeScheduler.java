@@ -121,7 +121,7 @@ public final class PrimeScheduler {
                     scheduler,
                     plugin,
                     consumer,
-                    Math.max(1L, delay),
+                    (delay <= 0L ? 1L : (delay > Long.MAX_VALUE / 50L ? Long.MAX_VALUE : delay * 50L)),
                     TimeUnit.MILLISECONDS
             );
             return true;
